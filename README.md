@@ -222,6 +222,7 @@ end of this README are maintained by that tool.
 
 | Release | Date       | Notes                                                               |
 |-------|------------|---------------------------------------------------------------------|
+| 0.6.3 | 2026‑11‑29 | Shared prepare-prod library and entrypoint helpers; helper scripts refresh on every start; more reliable production setup; AI-agent guides and `./release` tooling |
 | 0.6.2 | 2026‑09‑06 | RDKit 2026.03.5; isolated `PROD/` bundles; Kubernetes Helm deployments, Ingress guidance, and optional private GHCR publishing |
 | 0.6.1 | 2026‑08‑25 | Added Docker Hub-backed installation and centralized release versioning |
 | 0.6.0 | 2026‑08‑01 | Renamed environment template to `.env.template` and updated project references |
@@ -471,4 +472,4 @@ This project is licensed under the BSD 3-Clause License - see the [LICENSE](LICE
 ## Bugs, Comments and anything else
 For any bug reports, comments or suggestion please use the tools here at Github or contact me by email.
 
-Markus Sitzmann, 2026-09-06
+Markus Sitzmann, 2026-11-29
