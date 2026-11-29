@@ -69,7 +69,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   use `<app_name>` in production image examples.
 - Added shared Claude Code project settings (`.claude/settings.json`): allowed
   validation commands, denied destructive commands, and a PostToolUse hook that
-  lints edited shell scripts with `bash -n` and ShellCheck.
+  lints edited shell scripts with `bash -n` and ShellCheck. The settings also
+  disable AI attribution; `AGENTS.md` forbids AI co-author trailers and
+  "Generated with" lines in commits, pull requests, and release notes.
 
 ### Fixed
 - Jupyter and RDKit `*-prepare-prod` now wait up to 120 seconds (was 30) for
