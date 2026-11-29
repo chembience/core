@@ -177,6 +177,9 @@ confirmation; they destroy data or affect running or published systems:
   derive `CHEMBIENCE_VERSION` in `.env` from it. Do not edit that key manually.
 - Cheminformatics data (SMILES, InChI, molfiles) is sensitive to encoding and
   normalization; preserve exact strings across database round-trips.
+- Commits, pull requests, issues, and release notes carry no AI attribution:
+  no `Co-Authored-By:` trailers for AI assistants and no "Generated with ..."
+  lines. The maintainer is the sole author.
 
 ## Repository map
 
