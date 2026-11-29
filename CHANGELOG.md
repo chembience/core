@@ -5,10 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.6.3-pre1] - 2026-11-26
+## [Unreleased]
 
 ### Changed
-- Bumped release version to 0.6.3-pre1, including the Helm chart
+- Bumped release version to 0.6.3, including the Helm chart
   `appVersion` and default RDKit PostgreSQL image tags.
 - `./test` now verifies that Helm chart and values versions match `VERSION`.
 - Pinned the ShellCheck GitHub Action to release 2.0.0 by commit SHA, and run
@@ -41,7 +41,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the entrypoint adds `!PROD/lib/` to existing app `.gitignore` files.
 - JupyterLab and RDKit production preparation now stop the bundled stack
   when the PostgreSQL readiness check fails, as Django and FastAPI already did.
-
 - Made `AGENTS.md` the single, tool-neutral agent guide for the repository and
   each generated app type; `CLAUDE.md` files now import it (`@AGENTS.md`), and
   `./test` enforces that. The guides add working contexts, a change-to-
