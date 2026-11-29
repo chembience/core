@@ -19,6 +19,8 @@ This is the async REST API service for your Chembience project. It is built usin
 - `fastapi-makemigrations`, `fastapi-migrate`: Generate/review and apply Alembic migrations.
 - `fastapi-configure`, `fastapi-prepare-prod`: Safely apply configuration changes or create a production image and `PROD/.env`.
 - `PROD/psql`, `PROD/db-backup`, `PROD/db-restore`, `PROD/db-cleanup`: Self-contained database tools for the prepared self-hosted production bundle.
+- `PROD/lib/prepare-prod.sh`: Shared implementation of `fastapi-prepare-prod`; refreshed on every development start. Commit it, do not edit it.
+- `PROD/k8s/`: Kubernetes Helm bundle; see `PROD/k8s/README.md`.
 - `db-backup`, `db-restore`, `db-cleanup`, `psql`: Database maintenance and access helpers.
 
 ## Getting Started
@@ -77,13 +79,10 @@ For platform documentation, see the [Chembience core README](https://github.com/
 
 Use this workflow when you want a fully self-contained production image that does not depend on bind mounts.
 
-`fastapi-prepare-prod` pulls the matching published core image
-`chembience/core-fastapi:${CHEMBIENCE_VERSION}` before building the source-baked
-application image. No local core-image build is required.
-
-```bash
-./fastapi-prepare-prod
-```
+`fastapi-prepare-prod` uses the matching core image
+`chembience/core-fastapi:${CHEMBIENCE_VERSION}` as the base of the source-baked
+application image; it is pulled from Docker Hub when it is not available
+locally, so no local core-image build is required.
 
 Prepare the self-hosted production bundle from the development workspace:
 
@@ -136,7 +135,7 @@ Examples:
 Run the produced image (example):
 
 ```bash
-docker run --rm -p 8002:8000 chembience/app-prod:1.4.0 \
+docker run --rm -p 8002:8000 chembience/<app_name>-prod:1.4.0 \
   sh -c "alembic upgrade head && exec uvicorn main:app --host 0.0.0.0 --port 8000 --workers 2"
 ```
 

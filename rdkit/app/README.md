@@ -17,6 +17,8 @@ This is the RDKit service for your Chembience project. It provides specialized c
 - `rdkit-configure`: Safely applies `.env` updates and refreshes the environment.
 - `rdkit-prepare-prod`: Builds the production image and writes `PROD/.env`.
 - `PROD/psql`, `PROD/db-backup`, `PROD/db-restore`, `PROD/db-cleanup`: Self-contained database tools for the prepared self-hosted production bundle.
+- `PROD/lib/prepare-prod.sh`: Shared implementation of `rdkit-prepare-prod`; refreshed on every development start. Commit it, do not edit it.
+- `PROD/k8s/`: Kubernetes Helm bundle; see `PROD/k8s/README.md`.
 - `psql`: Opens a PostgreSQL client connected to this app's database.
 
 ## Getting Started
@@ -61,13 +63,10 @@ or add a local Compose override if host access is needed.
 
 Use this workflow when you want a fully self-contained production image for RDKit scripts and runtime tooling.
 
-`rdkit-prepare-prod` pulls the matching published core image
-`chembience/core-rdkit:${CHEMBIENCE_VERSION}` before building the source-baked
-application image. No local core-image build is required.
-
-```bash
-./rdkit-prepare-prod
-```
+`rdkit-prepare-prod` uses the matching core image
+`chembience/core-rdkit:${CHEMBIENCE_VERSION}` as the base of the source-baked
+application image; it is pulled from Docker Hub when it is not available
+locally, so no local core-image build is required.
 
 Prepare the self-hosted production bundle from the development workspace:
 
@@ -120,7 +119,7 @@ Examples:
 Run the produced image (example):
 
 ```bash
-docker run --rm --entrypoint /opt/conda/envs/chembience/bin/python chembience/app-prod:1.4.0 - <<'PY'
+docker run --rm --entrypoint /opt/conda/envs/chembience/bin/python chembience/<app_name>-prod:1.4.0 - <<'PY'
 from rdkit import Chem
 print(bool(Chem.MolFromSmiles('CCO')))
 PY

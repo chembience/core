@@ -60,6 +60,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   version strings left in docs; the generated-app README examples now use
   app-owned image tags, and the CHANGELOG uses a bare `## [Unreleased]`
   heading. The release procedure is documented in `AGENTS.md`.
+- `./release prepare` dates the signature line at the end of `README.md` with
+  the release date, and `./release check` verifies it; the release runbook in
+  `AGENTS.md` now includes a documentation review before each release.
+- Brought the Markdown documentation up to date: README repository layout,
+  helper-script table, development links, installation steps, and the
+  core-only Jupyter token overlay; app READMEs describe core-image resolution
+  (local image first, then Docker Hub), list `PROD/lib/` and `PROD/k8s/`, and
+  use `<app_name>` in production image examples.
 - Added shared Claude Code project settings (`.claude/settings.json`): allowed
   validation commands, denied destructive commands, and a PostToolUse hook that
   lints edited shell scripts with `bash -n` and ShellCheck.

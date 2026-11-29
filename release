@@ -7,7 +7,8 @@
                     [--no-branch] [--no-test]
       Turn the [Unreleased] CHANGELOG section into <version>, bump every
       version reference, add the README release row (stable versions; needs
-      --summary), validate, and commit on release/<version>.
+      --summary), date the README signature, validate, and commit on
+      release/<version>.
   ./release start <version> [--no-test]
       Begin the next development cycle: bump every version reference to
       <version> (e.g. X.Y.Z-pre1), open an empty [Unreleased] section, commit.
@@ -34,6 +35,9 @@ HEADING = re.compile(r"^## \[(?P<name>[^\]]+)\](?: - (?P<rest>.*))?$", re.M)
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 README_ROW = re.compile(r"^\| (?P<version>\d+\.\d+\.\d+) +\| (?P<date>[^|]+?) +\| (?P<notes>.*?) *\|$", re.M)
 TABLE_SEPARATOR = re.compile(r"^\|-+\|-+\|-+\|$", re.M)
+# The README ends with the maintainer's signature, "Name, YYYY-MM-DD", dated
+# with the latest release (pre-releases included).
+SIGNATURE = re.compile(r"^(?P<name>[^\n|#`]+?), (?P<date>\d{4}-\d{2}-\d{2})[ \t]*\n*\Z", re.M)
 
 CHART = Path("prod-tools/k8s/chart-base/Chart.yaml")
 VALUES = [Path(f"{app}/app/k8s/values.yaml") for app in ("django", "fastapi", "jupyter", "rdkit")]
@@ -158,6 +162,13 @@ def check() -> list[str]:
     for name in rows:
         if name not in dates:
             errors.append(f"README.md: release table lists {name}, which has no CHANGELOG.md section")
+    signature = SIGNATURE.search(readme)
+    if not signature:
+        errors.append("README.md: must end with a signature line 'Name, YYYY-MM-DD'")
+    elif released and signature["date"] != dates.get(released[0]):
+        errors.append(
+            f"README.md: signature is dated {signature['date']}, but the latest release "
+            f"{released[0]} is dated {dates.get(released[0])} (./release prepare sets it)")
 
     # Released versions must not linger in docs or code (examples go stale).
     for name in released:
@@ -262,6 +273,11 @@ def prepare(version: str, summary: str | None, date: str, branch: bool, skip_tes
     set_version(version)
     write("CHANGELOG.md", re.sub(r"^## \[Unreleased\]$", f"## [{version}] - {date}",
                                  changelog, count=1, flags=re.M))
+    readme = read("README.md")
+    signature = SIGNATURE.search(readme)
+    if not signature:
+        raise ReleaseError("README.md: signature line 'Name, YYYY-MM-DD' not found at the end")
+    write("README.md", readme[:signature.start("date")] + date + readme[signature.end("date"):])
     if stable:
         readme = read("README.md")
         separator = TABLE_SEPARATOR.search(readme)

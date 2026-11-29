@@ -106,16 +106,26 @@ pushes, merges, or publishes.
 - `./release check` (read-only, part of `./test`) verifies that `VERSION`, the
   Helm chart `appVersion`, and the `core-rdkit-postgres` values tags agree; that
   CHANGELOG sections are well-formed, dated, and ordered; that the README
-  release table matches every stable CHANGELOG release; and that no other
+  release table matches every stable CHANGELOG release; that the signature
+  line at the end of `README.md` (`Name, YYYY-MM-DD`) carries the date of the
+  latest release, pre-releases included; and that no other
   tracked file still mentions a released version (use placeholders such as
   `X.Y.Z` in docs, or derive the value from `VERSION`).
+- Before cutting a release, review the Markdown documentation for drift:
+  `README.md`, `AGENTS.md`, `llms.txt`, `K8S_INGRESS.md`, `prod-tools/README.md`,
+  and the generated-app guides `*/app/README.md`, `*/app/AGENTS.md`,
+  `*/app/k8s/README.md`. Check that every command, flag, path, and file list
+  they name still exists and that new features are documented; commit fixes
+  (with a CHANGELOG entry) before `prepare`. `./release check` only catches
+  version strings, the release table, and the signature date.
 - Cut a release from a clean tree on the development branch:
   - stable: `./release prepare X.Y.Z --summary "One line for the README table"`
   - pre-release: `./release prepare X.Y.Z-pre1` (no README row)
 
   It creates `release/<version>`, renames `[Unreleased]` to
   `[<version>] - <today>` (override with `--date`), updates every version
-  reference, adds the README row for stable versions, runs `./release check`
+  reference, dates the README signature, adds the README row for stable
+  versions, runs `./release check`
   and `./test`, and commits `Release <version>`.
 - Begin the next cycle after the release is merged:
   `./release start X.Y.Z-pre1` with the next version (bumps every version reference, opens an empty

@@ -45,6 +45,7 @@ class ReleaseTest(unittest.TestCase):
         self.write("README.md", readme[:start] + "## Releases\n\n| Release | Date | Notes |\n"
                    "|-------|------------|---------|\n"
                    f"| 1.0.0 | 2026{NB_HYPHEN}01{NB_HYPHEN}02 | First release |\n" + readme[end:])
+        self.write("README.md", re.sub(r"\d{4}-\d{2}-\d{2}\n*\Z", "2026-01-02\n", self.read("README.md")))
         self.set_version("1.0.1-pre1")
         self.git("commit", "-qam", "development state")
 
@@ -95,6 +96,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertTrue(changelog.split("## [", 1)[1].startswith("1.0.1] - 2026-12-01"))
         self.assertNotIn("[Unreleased]", changelog)
         self.assertIn(f"| 1.0.1 | 2026{NB_HYPHEN}12{NB_HYPHEN}01 | Shared libraries |", self.read("README.md"))
+        self.assertTrue(self.read("README.md").endswith(", 2026-12-01\n"))
         self.assertEqual(self.git("status", "--porcelain"), "")
         self.assertTrue(self.git("log", "-1", "--format=%s").startswith("Release 1.0.1"))
         self.assert_ok(self.release("check"))
@@ -108,7 +110,7 @@ class ReleaseTest(unittest.TestCase):
     def test_prepare_prerelease_adds_no_readme_row(self):
         readme = self.read("README.md")
         self.assert_ok(self.release("prepare", "1.0.1-pre1", "--date", "2026-12-01", "--no-test", "--no-branch"))
-        self.assertEqual(self.read("README.md"), readme)
+        self.assertEqual(self.read("README.md"), readme.replace(", 2026-01-02\n", ", 2026-12-01\n"))
         self.assertIn("## [1.0.1-pre1] - 2026-12-01", self.read("CHANGELOG.md"))
         self.assertEqual(self.git("rev-parse", "--abbrev-ref", "HEAD").strip(), "develop")
 
@@ -137,6 +139,10 @@ class ReleaseTest(unittest.TestCase):
         readme = self.read("README.md")
         self.write("README.md", readme.replace(f"2026{NB_HYPHEN}01{NB_HYPHEN}02", f"2026{NB_HYPHEN}01{NB_HYPHEN}03"))
         self.assert_fails(self.release("check"), "release 1.0.0 is dated 2026-01-03")
+        self.write("README.md", readme)
+
+        self.write("README.md", readme.replace(", 2026-01-02\n", ", 2025-12-31\n"))
+        self.assert_fails(self.release("check"), "signature is dated 2025-12-31")
 
 
 if __name__ == "__main__":

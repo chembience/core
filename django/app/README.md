@@ -18,6 +18,8 @@ This is the web service for your Chembience project. It is built using Django an
 - `django-configure`: Safely applies `.env` updates, including database-password rotation.
 - `django-prepare-prod`: Builds the production image and writes `PROD/.env`.
 - `PROD/psql`, `PROD/db-backup`, `PROD/db-restore`, `PROD/db-cleanup`: Self-contained database tools for the prepared self-hosted production bundle.
+- `PROD/lib/prepare-prod.sh`: Shared implementation of `django-prepare-prod`; refreshed on every development start. Commit it, do not edit it.
+- `PROD/k8s/`: Kubernetes Helm bundle; see `PROD/k8s/README.md`.
 - `psql`: Opens a PostgreSQL client connected to this app's database.
 - `src/django_rdkit_test_app/`: Retained RDKit integration smoke-test app and its tests.
 
@@ -77,13 +79,10 @@ override if host access is required.
 
 Use this workflow when you want a fully self-contained production image that includes your Django project source.
 
-`django-prepare-prod` pulls the matching published core image
-`chembience/core-django:${CHEMBIENCE_VERSION}` before building the source-baked
-application image. No local core-image build is required.
-
-```bash
-./django-prepare-prod
-```
+`django-prepare-prod` uses the matching core image
+`chembience/core-django:${CHEMBIENCE_VERSION}` as the base of the source-baked
+application image; it is pulled from Docker Hub when it is not available
+locally, so no local core-image build is required.
 
 Prepare the self-hosted production bundle from the development workspace:
 
@@ -137,7 +136,7 @@ Examples:
 Run the produced image (example):
 
 ```bash
-docker run --rm -p 8001:8000 chembience/app-prod:1.4.0 \
+docker run --rm -p 8001:8000 chembience/<app_name>-prod:1.4.0 \
   python -m gunicorn src.wsgi:application --bind 0.0.0.0:8000 --workers 8
 ```
 
