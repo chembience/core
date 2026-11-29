@@ -5,6 +5,84 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.3] - 2026-11-29
+
+### Changed
+- Bumped release version to 0.6.3, including the Helm chart
+  `appVersion` and default RDKit PostgreSQL image tags.
+- `./test` now verifies that Helm chart and values versions match `VERSION`.
+- Pinned the ShellCheck GitHub Action to release 2.0.0 by commit SHA, and run
+  the Lint and Compose Validate workflows on `dev/*` branches too.
+- `./test` runs ShellCheck (warning severity, matching CI) when `shellcheck`
+  is installed.
+- Bumped `pytest-asyncio` to 1.5.0 in the FastAPI core image. The upstream
+  `asyncio.get_event_loop_policy` deprecation warning (removal in Python 3.16)
+  remains until a pytest-asyncio release stops calling it.
+- Reduced `postgres/postgresql.conf` to the 16 settings Chembience sets; all
+  other parameters keep PostgreSQL defaults as before.
+- Moved the duplicated entrypoint logic (runtime-mode normalization, app
+  user/group setup, ownership fixes, file sync, PROD bundle sync, and ignore
+  file seeding) into a shared `share/entrypoint/helpers.sh` sourced by all four
+  core images.
+- **Behavior change:** shipped helper scripts (`*-configure`,
+  `*-prepare-prod`, `*-init`, `psql`, `PROD/db-*`, RDKit `run`/`shell`) are now
+  refreshed from the image on every development start for all app types, as
+  FastAPI already did. Upgrading `CHEMBIENCE_VERSION` now delivers script
+  fixes to existing Django, JupyterLab, and RDKit apps; local edits to these
+  scripts are overwritten. Configuration and documentation files are still
+  copied only when missing.
+- Moved the shared `*-prepare-prod` implementation into
+  `prod-tools/lib/prepare-prod.sh`, shipped to generated apps as
+  `PROD/lib/prepare-prod.sh` (`prod/lib/` for a legacy `prod/` directory) and
+  refreshed with the scripts. The four per-app scripts shrink from about 300
+  lines to 40-70 lines of settings and hooks; generated bundles, Compose
+  commands, and messages are unchanged. Commit `PROD/lib/` with the app; the
+  shipped `.gitignore` now re-includes it despite its Python `lib/` rule, and
+  the entrypoint adds `!PROD/lib/` to existing app `.gitignore` files.
+- JupyterLab and RDKit production preparation now stop the bundled stack
+  when the PostgreSQL readiness check fails, as Django and FastAPI already did.
+- Made `AGENTS.md` the single, tool-neutral agent guide for the repository and
+  each generated app type; `CLAUDE.md` files now import it (`@AGENTS.md`), and
+  `./test` enforces that. The guides add working contexts, a change-to-
+  verification table, a definition of done, and guardrails for destructive
+  commands. Rewrote the outdated `llms.txt`.
+- `./test` reports checks whose tools are missing (`helm`, `docker`,
+  `shellcheck`, PyYAML) as SKIPPED with a closing summary instead of aborting;
+  the new `--strict` flag (used in CI) fails on skips. The test scripts no
+  longer need ripgrep.
+- Added `tests/compare-prepare-prod.sh <git-rev>` to prove that changes to
+  `*-prepare-prod` or `prod-tools/lib/` preserve behavior.
+- Added `./release` (`check`, `prepare <version>`, `start <version>`), which
+  performs all mechanical release steps (version references, CHANGELOG
+  section, README release row, validation, commit) and never tags, pushes, or
+  publishes. `./release check` runs in `./test` and also rejects released
+  version strings left in docs; the generated-app README examples now use
+  app-owned image tags, and the CHANGELOG uses a bare `## [Unreleased]`
+  heading. The release procedure is documented in `AGENTS.md`.
+- `./release prepare` dates the signature line at the end of `README.md` with
+  the release date, and `./release check` verifies it; the release runbook in
+  `AGENTS.md` now includes a documentation review before each release.
+- Brought the Markdown documentation up to date: README repository layout,
+  helper-script table, development links, installation steps, and the
+  core-only Jupyter token overlay; app READMEs describe core-image resolution
+  (local image first, then Docker Hub), list `PROD/lib/` and `PROD/k8s/`, and
+  use `<app_name>` in production image examples.
+- Added shared Claude Code project settings (`.claude/settings.json`): allowed
+  validation commands, denied destructive commands, and a PostToolUse hook that
+  lints edited shell scripts with `bash -n` and ShellCheck. The settings also
+  disable AI attribution; `AGENTS.md` forbids AI co-author trailers and
+  "Generated with" lines in commits, pull requests, and release notes.
+
+### Fixed
+- Jupyter and RDKit `*-prepare-prod` now wait up to 120 seconds (was 30) for
+  the freshly initialized production PostgreSQL, matching its healthcheck
+  budget, and report a timeout explicitly; slow first starts no longer abort
+  preparation. Override with `PREPARE_PROD_POSTGRES_TIMEOUT`.
+- RDKit apps now restore missing shipped files on each development start
+  instead of only during first initialization.
+- Removed unused loop variables flagged by ShellCheck in the FastAPI, Jupyter,
+  and RDKit `*-configure` scripts.
+
 ## [0.6.2] - 2026-09-06
 
 ### Added

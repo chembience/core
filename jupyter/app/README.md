@@ -42,6 +42,8 @@ one yourself.
 - `jupyter-configure`: Safely applies `.env` updates and refreshes the service.
 - `jupyter-prepare-prod`: Builds the production image and writes `PROD/.env`.
 - `PROD/psql`, `PROD/db-backup`, `PROD/db-restore`, `PROD/db-cleanup`: Self-contained database tools for the prepared self-hosted production bundle.
+- `PROD/lib/prepare-prod.sh`: Shared implementation of `jupyter-prepare-prod`; refreshed on every development start. Commit it, do not edit it.
+- `PROD/k8s/`: Kubernetes Helm bundle; see `PROD/k8s/README.md`.
 - `psql`: Opens a PostgreSQL client connected to this app's database.
 
 ## Verifying the Environment
@@ -95,13 +97,10 @@ It uses the Compose project name `<app_name>-prod`, initializes the named
 PostgreSQL volume, then stops the prepared stage. `docker compose up -d` from
 `PROD/` starts it later.
 
-`jupyter-prepare-prod` pulls the matching published core image
-`chembience/core-jupyter:${CHEMBIENCE_VERSION}` before building the source-baked
-application image. No local core-image build is required.
-
-```bash
-./jupyter-prepare-prod
-```
+`jupyter-prepare-prod` uses the matching core image
+`chembience/core-jupyter:${CHEMBIENCE_VERSION}` as the base of the source-baked
+application image; it is pulled from Docker Hub when it is not available
+locally, so no local core-image build is required.
 
 What the script does:
 - Copies `./.env.prod` to `PROD/.env` when it exists; otherwise copies `./.env`, then forces `CHEMBIENCE_RUNTIME_MODE=prod`.
@@ -133,16 +132,16 @@ Examples:
 
 ```bash
 # Repeatable release image build
-./jupyter-prepare-prod --image-tag 0.6.2-pre1-jupyter.1
+./jupyter-prepare-prod --image-tag 1.4.0
 
 # Custom production image repository/name
-./jupyter-prepare-prod --image-name registry.example.com/chem/jupyter-prod --image-tag 0.6.2-pre1-jupyter.1
+./jupyter-prepare-prod --image-name registry.example.com/chem/jupyter-prod --image-tag 1.4.0
 ```
 
 Run the produced image (example):
 
 ```bash
-docker run --rm -p 8888:8888 chembience/app-prod:0.6.2-pre1-jupyter.1 \
+docker run --rm -p 8888:8888 chembience/<app_name>-prod:1.4.0 \
   jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root
 ```
 
