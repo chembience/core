@@ -188,7 +188,7 @@ The root [`VERSION`](VERSION) file is the release-version source of truth.
 continues to hold user-specific runtime configuration and secrets.
 
 - **Python**: 3.14 (configurable via `CONDA_PY`)
-- **[RDKit](https://github.com/rdkit/rdkit)**: 2026.03.5 (configurable via `RDKIT_VERSION`)
+- **[RDKit](https://github.com/rdkit/rdkit)**: 2026.09.3 (configurable via `RDKIT_VERSION`)
 - **PostgreSQL**: 18 (RDKit-cartridge-enabled)
 - **Django**: 5.x-compatible
 - **FastAPI**: 0.115+-compatible
@@ -222,6 +222,7 @@ end of this README are maintained by that tool.
 
 | Release | Date       | Notes                                                               |
 |-------|------------|---------------------------------------------------------------------|
+| 0.6.4 | 2026‑12‑18 | RDKit 2026.09.3, Debian 13 base image and updated dependencies with security fixes; database backups work with PostgreSQL 18; `/release` skill |
 | 0.6.3 | 2026‑11‑29 | Shared prepare-prod library and entrypoint helpers; helper scripts refresh on every start; more reliable production setup; AI-agent guides and `./release` tooling |
 | 0.6.2 | 2026‑09‑06 | RDKit 2026.03.5; isolated `PROD/` bundles; Kubernetes Helm deployments, Ingress guidance, and optional private GHCR publishing |
 | 0.6.1 | 2026‑08‑25 | Added Docker Hub-backed installation and centralized release versioning |
@@ -410,7 +411,7 @@ readily configured SqlAlchemy engine.
 ```python
 from chembience import db
 dir(db)
-['Base', 'POSTGRES_HOST', 'POSTGRES_NAME', 'POSTGRES_PASSWORD', 'POSTGRES_PORT', 'POSTGRES_USER', 'SQLALCHEMY_DATABASE_URL', 'SessionLocal', '__builtins__', '__cached__', '__doc__', '__file__', '__loader__', '__name__', '__package__', '__spec__', 'create_engine', 'declarative_base', 'engine', 'get_db', 'init_db', 'os', 'sessionmaker']
+['Base', 'POSTGRES_HOST', 'POSTGRES_NAME', 'POSTGRES_PASSWORD', 'POSTGRES_PORT', 'POSTGRES_USER', 'SQLALCHEMY_DATABASE_URL', 'SessionLocal', 'URL', '__builtins__', '__cached__', '__doc__', '__file__', '__loader__', '__name__', '__package__', '__spec__', '_build_database_url', 'create_engine', 'declarative_base', 'engine', 'get_db', 'init_db', 'os', 'sessionmaker']
 ```
 
 ### Repository Layout
@@ -436,7 +437,7 @@ Thin Bash wrappers around `docker compose` and the per-service entrypoints.
 - `./install <type> <target> [-d <parent_dir>]` — bootstrap a project with published core images.
 - `./build <type> <target> [-d <parent_dir>]` — bootstrap a project with locally built core images.
 - `./core-build` — shared implementation used by `install` and `build`.
-- `./remove <target> [-d <parent_dir>] [-i|--images] [--silent|-s]` — tear it down. It aborts after production preparation has created `PROD/.env`; handle that deployment and its data manually first. Use `--force-prod` only to confirm that its production Compose stack should be brought down before removal; its named volume is retained.
+- `./remove <target> [-d <parent_dir>] [-i|--images] [-c|--no-core-images] [--silent|-s]` — tear it down. `--images` also removes all `chembience/*` images; `--no-core-images` removes them but keeps the core images. It aborts after production preparation has created `PROD/.env`; handle that deployment and its data manually first. Use `--force-prod` only to confirm that its production Compose stack should be brought down before removal; its named volume is retained.
 - `./psql` — open a `psql` shell on the Postgres container.
 - `./test [--strict | --integration]` — run the fast validation suite or the complete Docker integration suite.
 - `./release check | prepare <version> | start <version>` — validate release metadata, prepare a release, or open the next development cycle (never publishes).
@@ -472,4 +473,4 @@ This project is licensed under the BSD 3-Clause License - see the [LICENSE](LICE
 ## Bugs, Comments and anything else
 For any bug reports, comments or suggestion please use the tools here at Github or contact me by email.
 
-Markus Sitzmann, 2026-11-29
+Markus Sitzmann, 2026-12-18

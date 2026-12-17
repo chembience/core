@@ -1,1 +1,4 @@
-
+# Exact pins make released core images reproducible. Bump intentionally.
+# Runtime dependencies of the shared chembience package (share/setup.py).
+sqlalchemy==2.1.10
+psycopg2-binary==2.9.13

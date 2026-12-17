@@ -7,6 +7,8 @@ there, not here.
 
 ## Claude Code specifics
 
+- Skill `/release prepare|start <version>` (`.claude/skills/release/`) walks through
+  `./release` and stops before anything is pushed or published.
 - `.claude/settings.json` pre-approves validation commands (`./test`,
   `tests/compare-prepare-prod.sh`, `bash -n`, `shellcheck`, `helm lint`/`template`,
   `docker compose config`, read-only `git`) and denies destructive ones

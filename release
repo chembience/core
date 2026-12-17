@@ -172,7 +172,8 @@ def check() -> list[str]:
 
     # Released versions must not linger in docs or code (examples go stale).
     for name in released:
-        pattern = re.compile(rf"(?<![\w.]){re.escape(name)}(?:-[0-9A-Za-z.]+)?(?![\w.])")
+        # "package==X.Y.Z" pins third-party packages, whose versions may coincide.
+        pattern = re.compile(rf"(?<![\w.])(?<!==){re.escape(name)}(?:-[0-9A-Za-z.]+)?(?![\w.])")
         for path in git("ls-files", "-z").split("\0"):
             if not path or path in HISTORY_FILES or path.startswith("test-builds/"):
                 continue

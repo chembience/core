@@ -102,13 +102,14 @@ cleanup_all_chembience() {
 
   if [ "$SKIP_CORE" = true ]; then
     echo "🗑️ Removing Chembience app images (sparing core images)..."
-    # Exclude: core-rdkit, core-rdkit-postgres, and core-django
+    # Exclude: core-rdkit, core-rdkit-postgres, core-django, core-fastapi, and core-jupyter
     # Note: we use grep -v to exclude the core images
     IMAGES=$(docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}' | \
       grep '^chembience/' | \
       grep -v 'chembience/core-rdkit:' | \
       grep -v 'chembience/core-rdkit-postgres:' | \
       grep -v 'chembience/core-django:' | \
+      grep -v 'chembience/core-fastapi:' | \
       grep -v 'chembience/core-jupyter:' | \
       awk '{print $2}')
   else

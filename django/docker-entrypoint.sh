@@ -232,8 +232,14 @@ INSTALLED_APPS = [
     'dbbackup',
 ]
 
-DBBACKUP_STORAGE = 'django.core.files.storage.FileSystemStorage'
-DBBACKUP_STORAGE_OPTIONS = {'location': BASE_DIR / 'dbbackup'}
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+    'dbbackup': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        'OPTIONS': {'location': BASE_DIR / 'dbbackup'},
+    },
+}
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -373,7 +379,7 @@ EOF
     if [ -d "/django/django-rdkit-test-app" ]; then
         echo "📦 Syncing django-rdkit-test-app to src..."
         mkdir -p /home/app/src/django_rdkit_test_app
-        cp -r /django/django-rdkit-test-app/. /home/app/src/django_rdkit_test_app/
+        cp -R /django/django-rdkit-test-app/. /home/app/src/django_rdkit_test_app/
         chown -R app:"$APP_GROUP" /home/app/src/django_rdkit_test_app
     fi
 
@@ -478,7 +484,7 @@ fi
 if [ -d "/django/django-rdkit-test-app" ] && [ -d "/home/app/src" ]; then
     echo "📦 Syncing django-rdkit-test-app to src..."
     mkdir -p /home/app/src/django_rdkit_test_app
-    cp -r /django/django-rdkit-test-app/. /home/app/src/django_rdkit_test_app/
+    cp -R /django/django-rdkit-test-app/. /home/app/src/django_rdkit_test_app/
     chown -R app:"$APP_GROUP" /home/app/src/django_rdkit_test_app
 fi
 
