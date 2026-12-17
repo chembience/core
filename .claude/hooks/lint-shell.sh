@@ -22,7 +22,7 @@ print(inp.get("file_path") or resp.get("filePath") or "")
 case "$file" in
   */test-builds/*|*/.git/*) exit 0 ;;
 esac
-if [[ "$file" != *.sh ]] && ! head -n 1 "$file" | grep -qE '^#!.*\b(ba)?sh\b'; then
+if [[ "$file" != *.sh ]] && ! grep -qE '^#!.*\b(ba)?sh\b' < <(head -n 1 "$file"); then
   exit 0
 fi
 

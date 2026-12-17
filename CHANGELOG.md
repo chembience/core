@@ -48,6 +48,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   versions.
 
 ### Fixed
+- Shell scripts pass the checks added in newer ShellCheck releases (`cp -R`, no
+  `grep -q` at the end of a pipeline).
+- The CI smoke test reads the JSON output of micromamba 2.10.
 - `./remove --no-core-images` (`-c`) now keeps `chembience/core-fastapi` like the
   other core images.
 - Documentation: the generated Jupyter app README no longer points to the

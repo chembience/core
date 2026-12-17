@@ -110,7 +110,7 @@ fi
 # Sync app if it exists in /jupyter/app
 if [ "${CHEMBIENCE_RUNTIME_MODE}" != "prod" ] && [ -d "/jupyter/app/notebooks" ] && [ ! -d "/home/app/notebooks" ]; then
     echo "📄 Syncing notebooks to /home/app/notebooks..."
-    cp -r "/jupyter/app/notebooks" "/home/app/notebooks"
+    cp -R "/jupyter/app/notebooks" "/home/app/notebooks"
 fi
 
 # If no JUPYTER_TOKEN is present in the container env, but we have one persisted

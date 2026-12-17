@@ -108,7 +108,7 @@ jobs:
 
           ACTUAL_PYTHON=$(docker compose exec -T "$SERVICE_NAME" python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')" | tr -d '\r' | xargs)
           ACTUAL_RDKIT=$(docker compose exec -T "$SERVICE_NAME" python -c "import rdkit; print(rdkit.__version__)" | tr -d '\r' | xargs)
-          ACTUAL_CARTRIDGE=$(docker compose exec -T postgres bash -c "pg_config --version >/dev/null && micromamba list -n chembience rdkit-postgresql --json" | python -c "import json,sys; rows=json.load(sys.stdin); print(rows[0]['version'])" | tr -d '\r' | xargs)
+          ACTUAL_CARTRIDGE=$(docker compose exec -T postgres bash -c "pg_config --version >/dev/null && micromamba list -n chembience rdkit-postgresql --json" | python -c "import json,sys; print(json.load(sys.stdin)['packages'][0]['version'])" | tr -d '\r' | xargs)
 
           echo "Actual Python: $ACTUAL_PYTHON"
           echo "Actual RDKit: $ACTUAL_RDKIT"

@@ -84,7 +84,7 @@ if [ "${CHEMBIENCE_RUNTIME_MODE}" != "prod" ]; then
     if [ -d "/fastapi/src" ]; then
         echo "📄 Syncing src to /home/app/src (preserving existing files)..."
         mkdir -p /home/app/src
-        cp -rn /fastapi/src/. /home/app/src/
+        cp -Rn /fastapi/src/. /home/app/src/
 
         # Ensure LF line endings for src files
         find /home/app/src -type f -name "*.py" -exec sed -i 's/\r$//' {} +

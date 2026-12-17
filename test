@@ -110,7 +110,7 @@ check_shellcheck() {
   mapfile -t shell_files < <(
     git ls-files -z | while IFS= read -r -d '' file; do
       [[ -f "$file" && "$file" != test-builds/* ]] || continue
-      if [[ "$file" == *.sh ]] || head -n 1 "$file" | grep -qE '^#!.*\b(ba)?sh\b'; then
+      if [[ "$file" == *.sh ]] || grep -qE '^#!.*\b(ba)?sh\b' < <(head -n 1 "$file"); then
         printf '%s\n' "$file"
       fi
     done

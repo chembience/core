@@ -200,7 +200,7 @@ else
 fi
 
 if [ -n "$APP_PORT" ]; then
-    if netstat -tuln | grep -q ":$APP_PORT "; then
+    if grep -q ":$APP_PORT " < <(netstat -tuln); then
         echo "❌ Error: Application port $APP_PORT (type: $TYPE) is already in use."
         echo "Please stop the service using this port or change the corresponding *_CONNECTION_PORT in .env"
         exit 1
