@@ -132,6 +132,12 @@ class ReleaseTest(unittest.TestCase):
         self.assert_fails(self.release("check"), "docs.md:1: mentions released version 1.0.0")
         self.git("rm", "-q", "--cached", "docs.md")
 
+        (self.tmp / "requirements.txt").write_text("somepackage==1.0.0\n", encoding="utf-8")
+        self.git("add", "requirements.txt")
+        result = self.release("check")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.git("rm", "-q", "--cached", "requirements.txt")
+
         self.write("VERSION", "1.0.9\n")
         self.assert_fails(self.release("check"), "appVersion is 1.0.1-pre1, VERSION is 1.0.9")
         self.write("VERSION", "1.0.1-pre1\n")

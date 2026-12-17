@@ -40,9 +40,9 @@ services:
       context: .
       dockerfile: rdkit/Dockerfile
       args:
-        mamba_image: 'mambaorg/micromamba:1.5.8'
+        mamba_image: 'mambaorg/micromamba:2.10.0-debian13'
         conda_py: ${CONDA_PY:-3.14}
-        rdkit_version: ${RDKIT_VERSION:-2026.03.4}
+        rdkit_version: ${RDKIT_VERSION:-2026.09.3}
         apt_mirror: ${APT_MIRROR:-}
         conda_mirror: ${CONDA_MIRROR:-}
     environment:
@@ -189,7 +189,7 @@ services:
         build_tag: ${CHEMBIENCE_VERSION}
         apt_mirror: ${APT_MIRROR:-}
         conda_py: ${CONDA_PY:-3.14}
-        rdkit_version: ${RDKIT_VERSION:-2026.03.4}
+        rdkit_version: ${RDKIT_VERSION:-2026.09.3}
         conda_mirror: ${CONDA_MIRROR:-}
         CHEMBIENCE_UID: ${CHEMBIENCE_UID:-1000}
         CHEMBIENCE_GID: ${CHEMBIENCE_GID:-1000}

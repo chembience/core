@@ -66,7 +66,15 @@ for app in "${apps[@]}"; do
   app_dir="$apps_dir/$app"
   test -f "$app_dir/AGENTS.md"
   test -f "$app_dir/CLAUDE.md"
+  # A local app image with the same tag would otherwise be reused, hiding changes
+  # in the freshly built core images.
+  (cd "$app_dir" && docker compose build)
   (cd "$app_dir" && "./$app-init")
+
+  if [[ "$app" == django ]]; then
+    # pg_dump in the app image must not be older than the PostgreSQL server.
+    (cd "$app_dir" && docker compose exec -T django python manage.py dbbackup)
+  fi
 
   if [[ "$app" == fastapi ]]; then
     (cd "$app_dir" && docker compose exec -T fastapi pytest -q)

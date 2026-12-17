@@ -81,6 +81,16 @@ needed.
   - After editing, rerun with the same file to apply changes and refresh the service.
   - Add `--rebuild` to force a rebuild/restart after applying changes.
 
+## Upgrading an existing database
+
+Moving to a Chembience release with a newer RDKit version keeps your data, but
+RDKit indexes should be rebuilt once. Back up first, then run in `./psql`,
+replacing `chembience` with your `POSTGRES_NAME`:
+
+```sql
+REINDEX DATABASE chembience;
+```
+
 ## Dev-to-Prod Image Freeze
 
 Use this workflow when you want a fully self-contained production image that includes your notebooks and app dependencies.
@@ -178,10 +188,6 @@ Repeatability note:
 - Token auth is enabled by default. The generated app pins a token in `.env`
   on first start (unless `JUPYTER_TOKEN` was already set), and
   `./jupyter-init` prints the corresponding URL.
-- To disable the token in development, use the provided overlay:
-  ```bash
-  docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
-  ```
 - To choose a stable token, set `JUPYTER_TOKEN` in `.env`; no compose override
   is needed.
 

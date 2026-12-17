@@ -7,6 +7,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+- Django 5.2.20 (LTS), Django REST framework 3.18.3, sqlparse 0.6.1,
+  JupyterLab 4.6.7, and pytest 9.2.0 fix known vulnerabilities in the previously
+  pinned versions.
+
+### Changed
+- **Behavior change:** RDKit and the PostgreSQL cartridge move from 2026.03.5 to
+  2026.09.3. RDKit 2026.09 changes the default ring-finding algorithm; recompute
+  stored ring-dependent values (fingerprints, descriptors) if they must match.
+- **Behavior change:** the micromamba base image moves from 1.5.8 (Debian 12) to
+  2.10.0 (Debian 13). Existing data directories are used as they are; run
+  `REINDEX DATABASE` once because of the RDKit upgrade (see "Upgrading an
+  existing database" in the app README).
+- **Behavior change:** SQLAlchemy 2.1.10. `chembience.db` now names the
+  `psycopg2` driver explicitly; in your own code, a bare `postgresql://` URL now
+  selects psycopg 3, which the RDKit image does not include. SQLAlchemy 2.1
+  installs `greenlet` only with the `asyncio` extra; the FastAPI and JupyterLab
+  images request it, the RDKit and Django images do not include it.
+- **Behavior change:** FastAPI 0.168.1 changes how omitted, empty, and `null`
+  request values are handled, and removes `**extra` arguments from `Query`,
+  `Body`, and related functions. See the FastAPI release notes.
+- **Behavior change:** the JupyterLab image pins pandas 3.1.2 instead of 2.3.3;
+  notebooks written for pandas 2 may need changes, and `pytz` is no longer
+  installed. The other images already received pandas 3 through conda's RDKit
+  package.
+- **Behavior change:** generated GHCR publishing workflows use
+  `actions/checkout@v7`, `docker/setup-buildx-action@v4`, and
+  `docker/login-action@v4`. Core CI workflows were updated likewise, plus
+  `actions/setup-python@v7` and `azure/setup-helm@v5`.
+- Gunicorn 27.0.1 (control socket disabled in the Django image), Uvicorn 0.57.0,
+  django-extensions 4.1, django-dbbackup 5.4.5, Alembic 1.20.1,
+  pydantic-settings 2.16.4, psycopg 3.3.10, psycopg2-binary 2.9.13,
+  ipywidgets 8.1.9, and Matplotlib 3.11.2.
+- `./release check` no longer reports `package==X.Y.Z` pins as stale release
+  versions.
+
+### Fixed
+- `./remove --no-core-images` (`-c`) now keeps `chembience/core-fastapi` like the
+  other core images.
+- Documentation: the generated Jupyter app README no longer points to the
+  core-only `docker-compose.dev.yml` overlay; corrected the FastAPI test
+  description and the `chembience.db` listing, and documented `--no-core-images`.
+- New Django apps configure django-dbbackup through `STORAGES["dbbackup"]`;
+  the generated `DBBACKUP_STORAGE*` settings were no longer supported. In an
+  existing app, replace them in `src/src/settings.py` the same way.
+- `manage.py dbbackup` works against PostgreSQL 18: the core app images install
+  `postgresql-client-18` from apt.postgresql.org instead of the older Debian
+  client. Building them now needs access to that repository, which the
+  `apt_mirror` build argument does not redirect.
+- The RDKit core image now pins SQLAlchemy and psycopg2-binary instead of
+  installing the newest versions at build time.
+- `docker-compose.yml` falls back to the same RDKit version as `.env.template`.
+- The `apt_mirror` build argument applies to the Debian base image's
+  `debian.sources`.
+
 ## [0.6.3] - 2026-11-29
 
 ### Changed

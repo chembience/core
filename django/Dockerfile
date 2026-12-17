@@ -9,6 +9,8 @@ LABEL maintainer="markus.sitzmann@gmail.com"
 # set environment variables
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
+# Gunicorn >= 25.1 opens a management socket under $HOME by default; unused here.
+ENV GUNICORN_CMD_ARGS="--no-control-socket"
 
 RUN mkdir -p /opt/django
 

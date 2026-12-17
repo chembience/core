@@ -9,7 +9,7 @@ This is the async REST API service for your Chembience project. It is built usin
 - `src/main.py`: FastAPI application entry point and router registration.
 - `src/db/schema.py`: SQLAlchemy metadata and database schema definitions.
 - `src/alembic.ini`, `src/alembic/`: Alembic configuration, migration environment, and committed schema revisions.
-- `src/tests/`: API and RDKit integration tests; `pytest.ini` configures pytest.
+- `src/tests/`: database URL, migration, and RDKit integration tests; `pytest.ini` configures pytest.
 - `requirements.txt`: Add Python dependencies for this FastAPI app.
 - `Dockerfile`: Development image extension that installs `requirements.txt`; `Dockerfile.prod` bakes `src/` into the production image.
 - `AGENTS.md`, `CLAUDE.md`: App-specific guidance for coding agents and development assistants.
@@ -74,6 +74,16 @@ For platform documentation, see the [Chembience core README](https://github.com/
   - First run creates `./.env.new` from the current `./.env` and prints edit instructions.
   - After editing, rerun with the same file to apply changes.
   - Add `--rebuild` to force a rebuild/restart after applying changes.
+
+## Upgrading an existing database
+
+Moving to a Chembience release with a newer RDKit version keeps your data, but
+RDKit indexes should be rebuilt once. Back up first, then run in `./psql`,
+replacing `chembience` with your `POSTGRES_NAME`:
+
+```sql
+REINDEX DATABASE chembience;
+```
 
 ## Dev-to-Prod Image Freeze
 

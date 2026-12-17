@@ -75,6 +75,16 @@ override if host access is required.
   - After editing, rerun with the same file to apply changes (handles password rotation, migrations, superuser check).
   - Add `--rebuild` to force a rebuild/restart after applying changes.
 
+## Upgrading an existing database
+
+Moving to a Chembience release with a newer RDKit version keeps your data, but
+RDKit indexes should be rebuilt once. Back up first, then run in `./psql`,
+replacing `chembience` with your `POSTGRES_NAME`:
+
+```sql
+REINDEX DATABASE chembience;
+```
+
 ## Dev-to-Prod Image Freeze
 
 Use this workflow when you want a fully self-contained production image that includes your Django project source.

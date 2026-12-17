@@ -17,7 +17,7 @@ POSTGRES_PORT = os.getenv("POSTGRES_INTERNAL_PORT", os.getenv("POSTGRES_PORT", "
 
 def _build_database_url(user, password, host, port, database):
     return URL.create(
-        drivername="postgresql",
+        drivername="postgresql+psycopg2",
         username=user,
         password=password,
         host=host,

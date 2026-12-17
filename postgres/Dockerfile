@@ -1,4 +1,4 @@
-ARG mamba_image=mambaorg/micromamba:1.5.8
+ARG mamba_image=mambaorg/micromamba:2.10.0-debian13
 FROM ${mamba_image}
 ARG conda_py
 ARG rdkit_version
@@ -11,7 +11,7 @@ LABEL maintainer="markussitzmann@gmail.com "
 
 USER root
 RUN if [ -n "${apt_mirror}" ]; then \
-        sed -i "s|http://deb.debian.org/debian|${apt_mirror}|g" /etc/apt/sources.list || true; \
+        sed -i "s|http://deb.debian.org/debian$|${apt_mirror}|" /etc/apt/sources.list.d/debian.sources; \
     fi && \
     printf 'Acquire::Retries "3";\n' > /etc/apt/apt.conf.d/80-retries && \
     apt-get update && \
