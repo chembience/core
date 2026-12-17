@@ -116,14 +116,12 @@ jobs:
           }
 
           build_image "$DOCKERHUB_NAMESPACE/core-rdkit" rdkit/Dockerfile \
-            --build-arg "mamba_image=mambaorg/micromamba:1.5.8" \
             --build-arg "conda_py=${CONDA_PY}" \
             --build-arg "rdkit_version=${RDKIT_VERSION}" \
             --build-arg "apt_mirror=${APT_MIRROR}" \
             --build-arg "conda_mirror=${CONDA_MIRROR}"
 
           build_image "$DOCKERHUB_NAMESPACE/core-rdkit-postgres" postgres/Dockerfile \
-            --build-arg "mamba_image=mambaorg/micromamba:1.5.8" \
             --build-arg "conda_py=${CONDA_PY}" \
             --build-arg "rdkit_version=${RDKIT_VERSION}" \
             --build-arg "apt_mirror=${APT_MIRROR}" \
