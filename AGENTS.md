@@ -202,6 +202,7 @@ confirmation; they destroy data or affect running or published systems:
   `compare-prepare-prod.sh`, `test_release.py`.
 - `install`, `build`, `core-build`, `remove`, `psql`, `test`, `release`:
   top-level scripts.
-- `.claude/`: shared Claude Code settings and a shell-lint hook.
+- `.claude/`: shared Claude Code settings, a shell-lint hook, and the
+  `release` skill.
 - `K8S_INGRESS.md`: Ingress controller, TLS, and cert-manager guide.
 - `llms.txt`: machine-readable project index.

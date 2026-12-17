@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Added a `/release` Claude Code skill (`.claude/skills/release/`) that walks
+  through `./release` and leaves pushing and publishing to the maintainer.
+
 ### Security
 - Django 5.2.20 (LTS), Django REST framework 3.18.3, sqlparse 0.6.1,
   JupyterLab 4.6.7, and pytest 9.2.0 fix known vulnerabilities in the previously
